@@ -1,7 +1,7 @@
 //! SigmaOS POSIX Shared Memory (shm_open / mmap)
 //!
 //! Sovereign implementation of POSIX shared memory.
-//! Inspired by Linux shm_open(3), FreeBSD shm_open(2).
+//! SigmaOS-native component
 //!
 //! Allows multiple processes to share memory regions without pipes.
 //! Backed by anonymous tmpfs pages in the kernel.

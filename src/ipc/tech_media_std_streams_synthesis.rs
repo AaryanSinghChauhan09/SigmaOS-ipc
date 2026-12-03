@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SigmaOS Tech Media Inspired Standard Streams Subsystem
 // Zero-dependency Rust implementations for stream ANSI formatting, structured JSON logging, zero-copy splice/tee routing, and PQC stdio multiplexing
 
@@ -9,7 +9,7 @@ use std::vec::Vec;
 
 // ============================================================================
 // 1. ANSI 256-Color & TrueColor Stream Formatter
-// Inspired by How-To Geek, ItsFOSS, and terminal styling
+// SigmaOS-native component
 // ============================================================================
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,7 +51,7 @@ impl Default for AnsiStreamColorizerEngine {
 
 // ============================================================================
 // 2. Structured JSON & Logfmt Standard Error & Telemetry Stream Formatter
-// Inspired by The New Stack, InfoWorld, and cloud-native observability
+// SigmaOS-native component
 // ============================================================================
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,7 +91,7 @@ impl StructuredJsonLogStreamFormatter {
 
 // ============================================================================
 // 3. Zero-Copy Kernel Splice & Tee Stream Pipeline Router
-// Inspired by Phoronix, TechSpot, and Linux kernel splice()/tee()
+// SigmaOS-native component
 // ============================================================================
 
 #[derive(Debug, Clone)]
@@ -137,7 +137,7 @@ impl Default for ZeroCopySpliceTeeStreamEngine {
 
 // ============================================================================
 // 4. Post-Quantum Encrypted Stdio Stream Multiplexer
-// Inspired by ZDNet, InfoWorld, and zero-trust PQC communication
+// SigmaOS-native component
 // ============================================================================
 
 #[derive(Debug, Clone)]

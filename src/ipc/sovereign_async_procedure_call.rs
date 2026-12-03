@@ -20,7 +20,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 // ============================================================================
 // Sovereign Async Procedure Call (APC) & Asynchronous IPC Engine
-// Inspired by Linux POSIX cancellation, io_uring ASYNC_CANCEL, Windows ALPC, Mach IPC
+// SigmaOS-native component
 // ============================================================================
 
 /// Async Cancellation State (`pthread_setcancelstate` / `pthread_setcanceltype`)

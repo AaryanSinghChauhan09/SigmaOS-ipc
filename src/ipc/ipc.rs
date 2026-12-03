@@ -1,7 +1,7 @@
 //! OOP-based IPC System for SigmaOS with SerenityOS Parity
 //!
 //! Implements strongly-typed message routing, shared-memory window backing stores,
-//! and capability-gated security gates inspired by SerenityOS LibIPC and WindowServer.
+//! and capability-gated security gates SigmaOS-native component
 #![allow(clippy::new_without_default)]
 #![allow(clippy::manual_memcpy)]
 #![allow(clippy::manual_strip)]

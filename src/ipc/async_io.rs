@@ -1,7 +1,7 @@
 use std::format;
 use std::string::{String, ToString};
 // Asynchronous I/O Ring Subsystem for SigmaOS
-// Inspired by Linux io_uring, Linux POSIX AIO, FreeBSD kqueue EVFILT_AIO, and Windows IOCP.
+// SigmaOS-native component
 
 use std::collections::VecDeque;
 

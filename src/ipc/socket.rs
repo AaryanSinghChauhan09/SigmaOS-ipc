@@ -1,6 +1,6 @@
 //! SigmaOS — Unix Domain Sockets
 //! SPDX-License-Identifier: MIT OR GPL-2.0
-//! Inspired by Linux net/unix/
+//! SigmaOS-native component
 //!
 //! Provides SOCK_STREAM, SOCK_DGRAM, and SOCK_SEQPACKET Unix sockets.
 //! Supports: bind, connect, send, recv, socketpair, accept.

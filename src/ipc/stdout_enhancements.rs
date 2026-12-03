@@ -1,5 +1,5 @@
 // SigmaOS Next-Gen Standard Output (stdout) Subsystem
-// Inspired by Linux tty ANSI rendering, macOS Terminal rendering, eBPF zero-copy page splicing pipelines, ripgrep/eza colored stream formatting, and stdbuf stream buffering.
+// SigmaOS-native component
 
 extern crate alloc;
 

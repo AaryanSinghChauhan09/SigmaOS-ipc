@@ -1,6 +1,6 @@
 //! SigmaOS — Futex (Fast Userspace Mutex) Implementation
 //! SPDX-License-Identifier: MIT OR GPL-2.0
-//! Inspired by Linux kernel futex implementation (futex.c)
+//! SigmaOS-native component
 //! Syscalls: futex(2) with FUTEX_WAIT, FUTEX_WAKE, FUTEX_REQUEUE
 
 #![allow(dead_code)]

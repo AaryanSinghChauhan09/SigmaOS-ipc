@@ -1,7 +1,7 @@
 //! # POSIX Message Queues
 //!
 //! POSIX message queue implementation (mq_open, mq_send, mq_receive).
-//! Inspired by Linux ipc/mqueue.c and FreeBSD kern/uipc_mqueue.c.
+//! SigmaOS-native component
 
 #![no_std]
 

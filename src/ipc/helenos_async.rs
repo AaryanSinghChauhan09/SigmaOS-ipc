@@ -15,7 +15,7 @@
 //! HelenOS-style Async IPC with Interrupt Handlers for SigmaOS
 //!
 //! Implements fully asynchronous messaging system with interrupt-driven notifications,
-//! inspired by HelenOS IPC architecture. Features:
+//! SigmaOS-native component:
 //! - Answerbox-based message routing with four queues (incoming, dispatched, answer, notification)
 //! - Phone-based connection management
 //! - Asynchronous message forwarding

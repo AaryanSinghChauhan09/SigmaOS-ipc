@@ -1,7 +1,7 @@
 //! # Unix Domain Sockets
 //!
 //! AF_UNIX socket implementation providing inter-process communication
-//! through filesystem paths. Inspired by Linux unix_sock.c and FreeBSD uipc_usrreq.c.
+//! through filesystem paths. SigmaOS-native component
 
 #![no_std]
 

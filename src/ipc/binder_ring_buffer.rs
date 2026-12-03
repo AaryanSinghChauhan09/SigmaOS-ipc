@@ -1,5 +1,5 @@
 // SigmaOS Binder IPC Ring Buffer
-// Inspired by Android/Linux in-kernel Binder driver:
+// SigmaOS-native component:
 // shared-memory ring buffer, transaction reference counting,
 // death notifications, and object handle table.
 

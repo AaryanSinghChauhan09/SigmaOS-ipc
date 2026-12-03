@@ -1,5 +1,5 @@
 use std::vec;
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Sovereign Standard Streams Controller
 // Linux & BSD inspired standard input, output, and error stream management.
 

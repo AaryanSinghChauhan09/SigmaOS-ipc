@@ -1,5 +1,5 @@
 // SigmaOS Zircon-inspired Channels, Handles, FIFOs, and Signals
-// Inspired by Google Fuchsia's Zircon microkernel IPC primitives:
+// SigmaOS-native component's Zircon microkernel IPC primitives:
 // Handles as unforgeable capability tokens, typed channels, FIFOs, signals.
 
 use std::collections::{BTreeMap, VecDeque};

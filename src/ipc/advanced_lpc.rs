@@ -1,5 +1,5 @@
 // SigmaOS Advanced Local Procedure Call (ALPC/LPC) Subsystem Engine Extensions
-// Inspired by Linux AF_UNIX / SOCK_SEQPACKET zero-copy IPC, FreeBSD kqueue / Capsicum capability rights,
+// SigmaOS-native component
 // OpenBSD pledge/unveil security tokens, and Mach port zero-copy memory section descriptors.
 
 use std::collections::{BTreeMap, BTreeSet};

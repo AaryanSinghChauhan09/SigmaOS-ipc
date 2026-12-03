@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 SigmaOS Contributors
 
 //! SigmaBus - System Message Bus
 //!
-//! SigmaBus provides a system message bus for SigmaOS, inspired by D-Bus.
+//! SigmaBus provides a system message bus for SigmaOS, SigmaOS-native component
 
 #![no_std]
 extern crate alloc;

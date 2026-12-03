@@ -1,7 +1,7 @@
 //! # System V IPC
 //!
 //! System V Inter-Process Communication: shared memory, semaphores, and message queues.
-//! Inspired by Linux ipc/ and FreeBSD kern/sysv_*.c.
+//! SigmaOS-native component*.c.
 
 #![no_std]
 

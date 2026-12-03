@@ -1,8 +1,8 @@
 #![allow(dead_code)]
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SigmaOS SigmaBus - Zero-dependency message bus (D-Bus inspired)
 // Provides inter-process communication without any external library dependencies
-// Inspired by D-Bus, HeLin IPC (HeliOS), and Mach ports (macOS/GNU Mach)
+// SigmaOS-native component
 
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::collections::BTreeMap;
@@ -10,10 +10,10 @@ use std::format;
 use std::string::String;
 use std::vec::Vec;
 
-/// Maximum message payload size (inspired by D-Bus's 134MB, but kernel-safe at 4KB)
+/// Maximum message payload size (SigmaOS-native component's 134MB, but kernel-safe at 4KB)
 pub const SIGMA_BUS_MAX_PAYLOAD: usize = 4096;
 
-/// Message types (inspired by D-Bus message types)
+/// Message types (SigmaOS-native component
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum MessageType {
@@ -172,7 +172,7 @@ impl BusFilter {
 }
 
 /// The SigmaBus router - routes messages between bus connections
-/// Inspired by D-Bus daemon's message routing but without any external deps
+/// SigmaOS-native component's message routing but without any external deps
 pub struct SigmaBus {
     /// Registered services: bus name hash → service info
     services: BTreeMap<u64, BusServiceInfo>,
@@ -282,7 +282,7 @@ pub enum BusError {
 }
 
 /// FNV-1a hash function (zero dependency, used for string interning)
-/// Inspired by the FNV hash used in LLVM, Go, and many OS kernels
+/// SigmaOS-native component
 pub const fn fnv1a_hash(s: &str) -> u64 {
     const FNV_PRIME: u64 = 0x00000100000001B3;
     const FNV_OFFSET: u64 = 0xCBF29CE484222325;

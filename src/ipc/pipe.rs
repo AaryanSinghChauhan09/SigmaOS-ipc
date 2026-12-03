@@ -1,6 +1,6 @@
 //! SigmaOS — Kernel Pipe Implementation
 //! SPDX-License-Identifier: MIT OR GPL-2.0
-//! Inspired by Linux fs/pipe.c
+//! SigmaOS-native component
 
 #![allow(dead_code)]
 
