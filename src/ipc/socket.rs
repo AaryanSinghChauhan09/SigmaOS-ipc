@@ -1,5 +1,5 @@
 //! SigmaOS — Unix Domain Sockets
-//! SPDX-License-Identifier: MIT OR GPL-2.0
+//! SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-native component
 //!
 //! Provides SOCK_STREAM, SOCK_DGRAM, and SOCK_SEQPACKET Unix sockets.

@@ -1,5 +1,5 @@
 //! SigmaOS — Futex (Fast Userspace Mutex) Implementation
-//! SPDX-License-Identifier: MIT OR GPL-2.0
+//! SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-native component
 //! Syscalls: futex(2) with FUTEX_WAIT, FUTEX_WAKE, FUTEX_REQUEUE
 
