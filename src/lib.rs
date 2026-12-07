@@ -54,14 +54,21 @@ pub fn channel<T>(capacity: usize) -> (Sender<T>, Receiver<T>) {
         }),
         Condvar::new(),
     ));
-    (Sender { inner: inner.clone() }, Receiver { inner })
+    (
+        Sender {
+            inner: inner.clone(),
+        },
+        Receiver { inner },
+    )
 }
 
 impl<T: Send> Sender<T> {
     /// Send a message. Returns Err if channel is closed or full.
     pub fn send(&self, value: T) -> Result<(), IpcError> {
         let (lock, cvar) = &*self.inner;
-        let mut state = lock.lock().map_err(|e| IpcError::SendFailed(e.to_string()))?;
+        let mut state = lock
+            .lock()
+            .map_err(|e| IpcError::SendFailed(e.to_string()))?;
         if state.closed {
             return Err(IpcError::ChannelClosed);
         }
