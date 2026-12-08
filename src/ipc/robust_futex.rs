@@ -59,7 +59,7 @@ impl RobustFutexManager {
             state.owner_died = false;
             self.thread_held_futexes
                 .entry(caller_tid)
-                .or_insert_with(Vec::new)
+                .or_default()
                 .push(uaddr);
             Ok(())
         } else if state.owner_tid == caller_tid {
@@ -107,7 +107,7 @@ impl RobustFutexManager {
             state.owner_tid = next_waiter.tid;
             self.thread_held_futexes
                 .entry(next_waiter.tid)
-                .or_insert_with(Vec::new)
+                .or_default()
                 .push(uaddr);
 
             Some(next_waiter.tid)
@@ -132,7 +132,7 @@ impl RobustFutexManager {
                         state.owner_tid = next_waiter.tid;
                         self.thread_held_futexes
                             .entry(next_waiter.tid)
-                            .or_insert_with(Vec::new)
+                            .or_default()
                             .push(uaddr);
                         Some(next_waiter.tid)
                     };

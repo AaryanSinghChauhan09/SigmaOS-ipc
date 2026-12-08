@@ -352,7 +352,10 @@ pub fn futex_requeue(
                 Arc::clone(&table.buckets[from_idx]),
             )
         };
-        let (mut lo_g, mut hi_g) = (lo.lock().unwrap_or_else(|e| e.into_inner()), hi.lock().unwrap_or_else(|e| e.into_inner()));
+        let (mut lo_g, mut hi_g) = (
+            lo.lock().unwrap_or_else(|e| e.into_inner()),
+            hi.lock().unwrap_or_else(|e| e.into_inner()),
+        );
         let (from_g, to_g) = if from_idx < to_idx {
             (&mut *lo_g, &mut *hi_g)
         } else {

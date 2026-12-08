@@ -3,8 +3,6 @@
 //! AF_UNIX socket implementation providing inter-process communication
 //! through filesystem paths. SigmaOS-native component
 
-#![no_std]
-
 extern crate alloc;
 use alloc::collections::VecDeque;
 use alloc::string::String;
@@ -176,7 +174,7 @@ impl UnixSocket {
     }
 
     /// Connect to listening socket
-    pub fn connect(&mut self, addr: &UnixSocketAddr) -> Result<(), UnixSocketError> {
+    pub fn connect(&mut self, _addr: &UnixSocketAddr) -> Result<(), UnixSocketError> {
         if self.socket_type != UnixSocketType::Stream {
             return Err(UnixSocketError::NotSupported);
         }
@@ -298,13 +296,7 @@ impl UnixSocket {
                 buf[..copy_len].copy_from_slice(&msg.data[..copy_len]);
                 Ok((copy_len, msg.control_data))
             }
-            None => {
-                if self.non_blocking.load(Ordering::Acquire) {
-                    Err(UnixSocketError::WouldBlock)
-                } else {
-                    Err(UnixSocketError::WouldBlock)
-                }
-            }
+            None => Err(UnixSocketError::WouldBlock),
         }
     }
 

@@ -12,10 +12,6 @@ use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
 
-#[cfg(not(any(feature = "standalone_test", test)))]
-use crate::klib::{BTreeMap, HashMap, HashSet};
-
-#[cfg(any(feature = "standalone_test", test))]
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 // ============================================================================
@@ -162,7 +158,7 @@ impl SovereignAsyncProcedureCallEngine {
         self.kernel_apc_queue.push(entry);
         // Maintain priority ordering (highest priority first)
         self.kernel_apc_queue
-            .sort_by(|a, b| b.priority.cmp(&a.priority));
+            .sort_by_key(|e| std::cmp::Reverse(e.priority));
 
         self.total_apcs_dispatched += 1;
         apc_id

@@ -26,7 +26,6 @@
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::boxed::Box;
 use std::collections::BTreeMap;
-use std::string::String;
 use std::vec::Vec;
 
 /// HelenOS-style Phone ID for connection management
@@ -650,7 +649,7 @@ impl HelenIpcManager {
         }
 
         if let Some(answerbox) = self.answerboxes.values_mut().find(|a| a.task_id == task_id) {
-            let messages_to_answer: Vec<_> = answerbox.dispatched_queue.drain(..).collect();
+            let messages_to_answer: Vec<_> = std::mem::take(&mut answerbox.dispatched_queue);
             for mut msg in messages_to_answer {
                 msg.method = 0xFFFFFFFFFFFFFFFE; // Error code
                 if let Some(phone) = self.phones.get(&msg.phone_id) {

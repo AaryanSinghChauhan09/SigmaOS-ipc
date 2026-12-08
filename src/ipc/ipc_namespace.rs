@@ -14,7 +14,7 @@
 //! - **Namespace-aware ID generation**: IPC IDs scoped to specific namespaces
 
 use std::collections::BTreeMap;
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use crate::kernel::namespaces::{
@@ -498,7 +498,7 @@ impl IpcNamespace {
     pub fn get_stats(&self) -> IpcNamespaceStats {
         let registry = self.registry.lock().unwrap_or_else(|e| e.into_inner());
         IpcNamespaceStats {
-            namespace_id: self.namespace_id.raw(),
+            namespace_id: u64::from(self.namespace_id),
             ref_count: self.ref_count.load(Ordering::SeqCst),
             message_queue_count: registry.message_queue_count() as u32,
             semaphore_count: registry.semaphore_count() as u32,

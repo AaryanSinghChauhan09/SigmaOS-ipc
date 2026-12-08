@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 use std::sync::{
-    atomic::{AtomicU32, AtomicU64, Ordering},
+    atomic::{AtomicU64, Ordering},
     Arc, Mutex,
 };
 
@@ -262,7 +262,10 @@ impl NinePServer {
 
     /// Register a synthetic service at `mount_path`
     pub fn register(&self, path: &str, svc: Box<dyn SyntheticFile>) {
-        self.services.lock().unwrap_or_else(|e| e.into_inner()).insert(path.into(), svc);
+        self.services
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(path.into(), svc);
     }
 
     fn new_qid(&self, qtype: u8) -> Qid {
@@ -311,7 +314,10 @@ impl NinePServer {
                     open_mode: None,
                     uid: uname,
                 };
-                self.fids.lock().unwrap_or_else(|e| e.into_inner()).insert(fid, state);
+                self.fids
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .insert(fid, state);
                 Message::Rattach { tag, qid }
             }
 
@@ -369,7 +375,10 @@ impl NinePServer {
                     open_mode: None,
                     uid: base.uid,
                 };
-                self.fids.lock().unwrap_or_else(|e| e.into_inner()).insert(newfid, new_state);
+                self.fids
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .insert(newfid, new_state);
                 Message::Rwalk { tag, wqids }
             }
 
@@ -487,7 +496,10 @@ impl NinePServer {
 
             // ── Clunk (close fid) ─────────────────────────────────────────────
             Message::Tclunk { tag, fid } => {
-                self.fids.lock().unwrap_or_else(|e| e.into_inner()).remove(&fid);
+                self.fids
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .remove(&fid);
                 Message::Rclunk { tag }
             }
 
@@ -505,8 +517,14 @@ impl NinePServer {
                 };
                 drop(fids);
                 let path = state.path.join("/");
-                self.services.lock().unwrap_or_else(|e| e.into_inner()).remove(&path);
-                self.fids.lock().unwrap_or_else(|e| e.into_inner()).remove(&fid);
+                self.services
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .remove(&path);
+                self.fids
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .remove(&fid);
                 Message::Rremove { tag }
             }
 
@@ -704,10 +722,9 @@ mod tests {
             offset: 0,
             data: b"discard me".to_vec(),
         });
-        match resp {
-            Message::Rwrite { count, .. } => assert_eq!(count, 10),
-            _ => {} // May not resolve through walk in simplified impl
-        }
+        if let Message::Rwrite { count, .. } = resp {
+            assert_eq!(count, 10);
+        } // May not resolve through walk in simplified impl
     }
 
     #[test]

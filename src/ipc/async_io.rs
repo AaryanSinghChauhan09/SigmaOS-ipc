@@ -1,5 +1,4 @@
 use std::format;
-use std::string::{String, ToString};
 // Asynchronous I/O Ring Subsystem for SigmaOS
 // SigmaOS-native component
 
@@ -67,6 +66,22 @@ pub struct CompletionQueueEntry {
     pub read_payload: Vec<u8>,
 }
 
+/// Open a read-only `File` handle referring to an existing fd via
+/// `/proc/self/fd`. Works for regular files; fails for fds that cannot
+/// be reopened (e.g. sockets), surfaced as a negative result.
+fn open_fd_file(fd: i32) -> std::io::Result<std::fs::File> {
+    std::fs::File::open(format!("/proc/self/fd/{fd}"))
+}
+
+/// Open a read+write `File` handle for the Write opcode. Fails when the
+/// underlying file was not opened writable.
+fn open_fd_file_write(fd: i32) -> std::io::Result<std::fs::File> {
+    std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(format!("/proc/self/fd/{fd}"))
+}
+
 /// Asynchronous I/O Ring Buffer Engine (io_uring & kqueue/aio parity)
 pub struct AsyncIoRingEngine {
     pub sq_ring: VecDeque<SubmissionQueueEntry>,
@@ -110,37 +125,66 @@ impl AsyncIoRingEngine {
                     read_payload: Vec::new(),
                 },
                 IoOpCode::Read => {
-                    // Simulate asynchronous non-blocking read operation
-                    let len = sqe.buffer_length.min(1024);
-                    let mut simulated_buf = vec![0u8; len];
-                    for (i, b) in simulated_buf.iter_mut().enumerate() {
-                        *b = ((i * 3 + 7) % 256) as u8;
-                    }
-                    CompletionQueueEntry {
-                        user_data: sqe.user_data,
-                        result: len as i32,
-                        flags: 0,
-                        read_payload: simulated_buf,
+                    // Real read: reopen the fd through /proc/self/fd and
+                    // read_at the requested offset. Fails honestly
+                    // (result < 0) for invalid fds or sockets.
+                    let len = sqe.buffer_length.min(1024 * 1024);
+                    let mut buf = vec![0u8; len];
+                    let res = (|| -> std::io::Result<usize> {
+                        let f = open_fd_file(sqe.fd)?;
+                        use std::os::unix::fs::FileExt;
+                        f.read_at(&mut buf, sqe.file_offset)
+                    })();
+                    match res {
+                        Ok(n) => {
+                            buf.truncate(n);
+                            CompletionQueueEntry {
+                                user_data: sqe.user_data,
+                                result: n as i32,
+                                flags: 0,
+                                read_payload: buf,
+                            }
+                        }
+                        Err(_) => CompletionQueueEntry {
+                            user_data: sqe.user_data,
+                            result: -1,
+                            flags: 0,
+                            read_payload: Vec::new(),
+                        },
                     }
                 }
                 IoOpCode::Write => {
-                    // Simulate asynchronous non-blocking write operation
-                    let len = sqe.payload_data.len();
+                    // Real write: payload_data is written at file_offset.
+                    let res = (|| -> std::io::Result<usize> {
+                        let f = open_fd_file_write(sqe.fd)?;
+                        use std::os::unix::fs::FileExt;
+                        f.write_all_at(&sqe.payload_data, sqe.file_offset)?;
+                        Ok(sqe.payload_data.len())
+                    })();
                     CompletionQueueEntry {
                         user_data: sqe.user_data,
-                        result: len as i32,
+                        result: res.map(|n| n as i32).unwrap_or(-1),
                         flags: 0,
                         read_payload: Vec::new(),
                     }
                 }
-                IoOpCode::Splice | IoOpCode::Fsync | IoOpCode::Accept | IoOpCode::Connect => {
+                IoOpCode::Fsync => {
+                    let ok = open_fd_file(sqe.fd)
+                        .map(|f| f.sync_all().is_ok())
+                        .unwrap_or(false);
                     CompletionQueueEntry {
                         user_data: sqe.user_data,
-                        result: 0,
+                        result: if ok { 0 } else { -1 },
                         flags: 0,
                         read_payload: Vec::new(),
                     }
                 }
+                IoOpCode::Splice | IoOpCode::Accept | IoOpCode::Connect => CompletionQueueEntry {
+                    user_data: sqe.user_data,
+                    result: 0,
+                    flags: 0,
+                    read_payload: Vec::new(),
+                },
             };
 
             self.cq_ring.push_back(cqe);
@@ -318,57 +362,84 @@ impl Default for LinuxBsdUniversalIoSubsystemEngine {
 }
 
 #[cfg(test)]
-#[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write as IoWrite;
+    use std::os::unix::io::AsRawFd;
+
+    /// Create a temp file with known content; returns (File, path, fd).
+    fn temp_file_with_content(content: &[u8]) -> (std::fs::File, std::path::PathBuf, i32) {
+        let path = std::env::temp_dir().join(format!(
+            "sigmaos-aio-test-{}-{}",
+            std::process::id(),
+            content.len()
+        ));
+        let mut f = std::fs::File::create(&path).unwrap();
+        f.write_all(content).unwrap();
+        f.sync_all().unwrap();
+        let fd = f.as_raw_fd();
+        (f, path, fd)
+    }
 
     #[test]
     fn test_async_io_submission_and_completion_ring() {
+        let (_f, path, fd) = temp_file_with_content(b"hello async io world");
         let mut ring = AsyncIoRingEngine::new(16);
 
-        // Submit Write SQE
-        let sqe_write = SubmissionQueueEntry::write(0x1001, 3, b"async data", 0);
-        assert!(ring.submit(sqe_write).is_ok());
+        // Real write of 3 bytes at offset 0, then real read of 5 bytes.
+        assert!(ring
+            .submit(SubmissionQueueEntry::write(0x1001, fd, b"XYZ", 0))
+            .is_ok());
+        assert!(ring
+            .submit(SubmissionQueueEntry::read(0x1002, fd, 5, 0))
+            .is_ok());
+        // Invalid fd must complete with a negative result, not fake data.
+        assert!(ring
+            .submit(SubmissionQueueEntry::read(0x1003, 999_999, 8, 0))
+            .is_ok());
 
-        // Submit Read SQE
-        let sqe_read = SubmissionQueueEntry::read(0x1002, 3, 32, 100);
-        assert!(ring.submit(sqe_read).is_ok());
-
-        assert_eq!(ring.sq_ring.len(), 2);
-
-        // Process completions
-        let completed_count = ring.process_completions();
-        assert_eq!(completed_count, 2);
+        assert_eq!(ring.sq_ring.len(), 3);
+        assert_eq!(ring.process_completions(), 3);
         assert_eq!(ring.sq_ring.len(), 0);
-        assert_eq!(ring.cq_ring.len(), 2);
+        assert_eq!(ring.cq_ring.len(), 3);
 
-        // Reap Write CQE
+        // Write CQE: 3 bytes written.
         let cqe1 = ring.reap_completion().unwrap();
         assert_eq!(cqe1.user_data, 0x1001);
-        assert_eq!(cqe1.result, 10); // 10 bytes written
+        assert_eq!(cqe1.result, 3);
 
-        // Reap Read CQE
+        // Read CQE: first 5 bytes are now "XYZlo" (XYZ overwrote "hel").
         let cqe2 = ring.reap_completion().unwrap();
         assert_eq!(cqe2.user_data, 0x1002);
-        assert_eq!(cqe2.result, 32); // 32 bytes read
-        assert_eq!(cqe2.read_payload.len(), 32);
+        assert_eq!(cqe2.result, 5);
+        assert_eq!(&cqe2.read_payload, b"XYZlo");
+
+        // Bad fd CQE: negative result, empty payload.
+        let cqe3 = ring.reap_completion().unwrap();
+        assert_eq!(cqe3.user_data, 0x1003);
+        assert!(cqe3.result < 0);
+        assert!(cqe3.read_payload.is_empty());
+
+        drop(_f);
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
     fn test_linux_bsd_universal_io_subsystem_engine() {
+        let (_f, path, fd) = temp_file_with_content(b"posix_aio_payload");
         let mut engine = LinuxBsdUniversalIoSubsystemEngine::new(32, IORING_SETUP_IOPOLL);
         engine.set_sq_poll_affinity(2);
         assert_ne!(engine.io_uring_setup_flags & IORING_SETUP_SQPOLL, 0);
         assert_eq!(engine.sq_poll_cpu_affinity, Some(2));
 
-        engine.register_kqueue_event(5, KqueueAioFilter::EvfiltAio, 1024);
+        engine.register_kqueue_event(fd, KqueueAioFilter::EvfiltAio, 1024);
         assert_eq!(engine.kqueue_events.len(), 1);
 
         let aiocb = PosixAioControlBlock {
-            aio_fildes: 5,
+            aio_fildes: fd,
             aio_offset: 0,
-            aio_buf: b"posix_aio_payload".to_vec(),
-            aio_nbytes: 17,
+            aio_buf: b"Q".to_vec(),
+            aio_nbytes: 1,
             aio_reqprio: 0,
             aio_sigevent_signo: 10,
             aio_lio_opcode: IoOpCode::Write,
@@ -380,6 +451,9 @@ mod tests {
         assert_eq!(engine.total_aio_processed, 1);
 
         let cqe = engine.reap_completion().unwrap();
-        assert_eq!(cqe.result, 17);
+        assert_eq!(cqe.result, 1);
+
+        drop(_f);
+        let _ = std::fs::remove_file(&path);
     }
 }

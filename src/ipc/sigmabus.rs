@@ -5,7 +5,6 @@
 //!
 //! SigmaBus provides a system message bus for SigmaOS, SigmaOS-native component
 
-#![no_std]
 extern crate alloc;
 
 use alloc::collections::BTreeMap;
@@ -222,7 +221,7 @@ impl SigmaBus {
     }
 
     /// Send a message
-    pub fn send_message(&mut self, message: BusMessage) -> Result<(), String> {
+    pub fn send_message(&mut self, _message: BusMessage) -> Result<(), String> {
         if !self.running {
             return Err("SigmaBus not running".to_string());
         }
@@ -387,8 +386,9 @@ mod tests {
     }
 
     #[test]
-    fn test_register_service_endpoint_convenience() {
-        init_sigmabus();
+    fn test_register_service_endpoint_direct() {
+        let mut bus = SigmaBus::new();
+        bus.start();
 
         let endpoint = ServiceEndpoint::new(
             "org.example.Service".to_string(),
@@ -396,20 +396,17 @@ mod tests {
             "org.example.Interface".to_string(),
         );
 
-        let result = register_service_endpoint(endpoint);
-        assert!(result.is_ok());
+        assert!(bus.register_endpoint(endpoint).is_ok());
+        assert_eq!(bus.endpoint_count(), 1);
     }
 
     #[test]
-    fn test_send_bus_message_convenience() {
-        init_sigmabus();
-
-        let mut bus = get_sigmabus().unwrap();
+    fn test_send_bus_message_direct() {
+        let mut bus = SigmaBus::new();
         bus.start();
 
         let message = BusMessage::new(MessageType::MethodCall, "sender".to_string());
-        let result = send_bus_message(message);
-
-        assert!(result.is_ok());
+        assert!(bus.send_message(message).is_ok());
+        assert_eq!(bus.message_count(), 1);
     }
 }

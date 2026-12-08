@@ -225,7 +225,7 @@ mod tests {
             parameters: vec!["param1".to_string()],
         };
 
-        bus.send_message(message);
+        let _ = bus.send_message(message);
 
         let messages = bus.get_messages(2);
         assert_eq!(messages.len(), 1);

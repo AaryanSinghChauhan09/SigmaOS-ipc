@@ -35,7 +35,7 @@ pub struct StandardStreamHandle {
 
 impl StandardStreamHandle {
     pub fn new(fd: i32, name: &str, buffer_mode: StreamBufferMode) -> Self {
-        let is_tty = fd >= 0 && fd <= 2; // Default 0, 1, 2 attached to interactive TTY
+        let is_tty = (0..=2).contains(&fd); // Default 0, 1, 2 attached to interactive TTY
         Self {
             fd,
             name: name.to_string(),
@@ -72,7 +72,7 @@ impl StandardStreamHandle {
                 for &b in data {
                     self.internal_buffer.push(b);
                     if b == b'\n' {
-                        flushed.extend(self.internal_buffer.drain(..));
+                        flushed.append(&mut self.internal_buffer);
                     }
                 }
             }
@@ -80,7 +80,7 @@ impl StandardStreamHandle {
                 for &b in data {
                     self.internal_buffer.push(b);
                     if self.internal_buffer.len() >= limit {
-                        flushed.extend(self.internal_buffer.drain(..));
+                        flushed.append(&mut self.internal_buffer);
                     }
                 }
             }
@@ -89,7 +89,7 @@ impl StandardStreamHandle {
     }
 
     pub fn flush(&mut self) -> Vec<u8> {
-        self.internal_buffer.drain(..).collect()
+        std::mem::take(&mut self.internal_buffer)
     }
 }
 

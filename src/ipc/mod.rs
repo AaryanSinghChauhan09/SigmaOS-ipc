@@ -18,6 +18,7 @@ pub mod async_io;
 pub mod bus;
 pub mod futex;
 pub mod helenos_async;
+#[allow(clippy::module_inception)]
 pub mod ipc;
 pub mod ipc_namespace;
 pub mod mechanism;

@@ -10,7 +10,6 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::string::String;
-use std::sync::{Arc, Mutex};
 use std::vec::Vec;
 
 // ── Errors ────────────────────────────────────────────────────────────────────
@@ -371,7 +370,7 @@ mod tests {
     #[test]
     fn test_socketpair_send_recv() {
         let mut ns = UnixNamespace::new();
-        let (mut a, mut b) = unix_socket_pair(&mut ns, UnixSocketType::Stream);
+        let (a, mut b) = unix_socket_pair(&mut ns, UnixSocketType::Stream);
 
         // a sends to b
         unix_socket_send(&a, &mut b, b"hello", None).unwrap();
@@ -434,7 +433,7 @@ mod tests {
     #[test]
     fn test_scm_credentials() {
         let mut ns = UnixNamespace::new();
-        let (mut a, mut b) = unix_socket_pair(&mut ns, UnixSocketType::Stream);
+        let (a, mut b) = unix_socket_pair(&mut ns, UnixSocketType::Stream);
         let creds = CmsgData::Credentials(ScmCredentials {
             pid: 100,
             uid: 1000,

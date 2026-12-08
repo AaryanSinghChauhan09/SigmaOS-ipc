@@ -18,7 +18,6 @@
 // Indirect Addressing (Mailboxes/Ports with 1-to-1, 1-to-N, N-to-N relationships),
 // Structured Message Headers with payload validation, sequence numbers, and delivery modes.
 
-use core::mem;
 use core::sync::atomic::{AtomicUsize, Ordering};
 use std::boxed::Box;
 use std::vec::Vec;
@@ -120,10 +119,8 @@ pub struct SimpleMessageChannel {
 
 impl SimpleMessageChannel {
     pub fn new_direct(id: ChannelID, capacity: usize, sender: Pid, recipient: Pid) -> Self {
-        let mut senders = Vec::new();
-        senders.push(sender);
-        let mut receivers = Vec::new();
-        receivers.push(recipient);
+        let senders = vec![sender];
+        let receivers = vec![recipient];
 
         SimpleMessageChannel {
             id,
@@ -338,10 +335,7 @@ impl SimpleSharedMemory {
 impl SharedMemory for SimpleSharedMemory {
     fn allocate(&mut self, size: usize) -> Result<usize, IPCError> {
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
-        let mut data = Vec::new();
-        for _ in 0..size {
-            data.push(0u8);
-        }
+        let data = vec![0u8; size];
         self.regions.push((id, data));
         Ok(id)
     }

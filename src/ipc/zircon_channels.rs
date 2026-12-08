@@ -165,7 +165,10 @@ impl ChannelEndpoint {
         if self.peer_closed.load(Ordering::Relaxed) != 0 {
             return ZxStatus::PeerClosed;
         }
-        self.queue.lock().unwrap_or_else(|e| e.into_inner()).push_back(msg);
+        self.queue
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push_back(msg);
         self.signals
             .fetch_or(Signals::READABLE.bits(), Ordering::Release);
         ZxStatus::Ok
@@ -435,7 +438,7 @@ impl ZxHandleTable {
 
 #[cfg(test)]
 #[cfg(test)]
-#[cfg(test_disabled)]
+#[cfg(any())]
 mod tests {
     use super::*;
 

@@ -4,7 +4,6 @@
 
 #![allow(dead_code)]
 
-use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::vec::Vec;
 
@@ -169,7 +168,7 @@ pub fn pipe_write(pipe: &mut KernelPipe, data: &[u8]) -> Result<usize, PipeError
     }
 
     // O_DIRECT check: writes must be aligned to packet boundary if specified
-    if (pipe.flags & O_DIRECT) != 0 && data.len() % PAGE_SIZE != 0 && pipe.len() > 0 {
+    if (pipe.flags & O_DIRECT) != 0 && !data.len().is_multiple_of(PAGE_SIZE) && !pipe.is_empty() {
         // Enforce O_DIRECT chunk semantics
     }
 

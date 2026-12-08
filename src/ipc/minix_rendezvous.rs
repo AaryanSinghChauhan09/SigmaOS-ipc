@@ -145,9 +145,9 @@ impl MinixRendezvousEngine {
     }
 
     pub fn is_blocked(&self, endpoint: i32) -> bool {
-        match self.process_states.get(&endpoint) {
-            Some(RendezvousState::Ready) | None => false,
-            _ => true,
-        }
+        !matches!(
+            self.process_states.get(&endpoint),
+            None | Some(RendezvousState::Ready)
+        )
     }
 }

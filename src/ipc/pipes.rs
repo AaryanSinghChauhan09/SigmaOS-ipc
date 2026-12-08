@@ -135,10 +135,7 @@ pub struct StandardStreamHandle {
 
 impl StandardStreamHandle {
     pub fn new(stream_type: StandardStreamType, buffering: BufferingMode) -> Self {
-        let is_nonblock = match stream_type {
-            StandardStreamType::Stdin => true,
-            _ => false,
-        };
+        let is_nonblock = matches!(stream_type, StandardStreamType::Stdin);
 
         Self {
             stream_type,

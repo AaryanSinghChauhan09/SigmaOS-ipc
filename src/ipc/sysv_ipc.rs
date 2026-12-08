@@ -3,12 +3,10 @@
 //! System V Inter-Process Communication: shared memory, semaphores, and message queues.
 //! SigmaOS-native component*.c.
 
-#![no_std]
-
 extern crate alloc;
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
-use core::sync::atomic::{AtomicI32, AtomicU32, Ordering};
+use core::sync::atomic::{AtomicI32, Ordering};
 
 /// IPC permissions structure
 #[repr(C)]
@@ -521,11 +519,7 @@ impl MsgQueue {
 
             Ok((len, msg.mtype))
         } else {
-            if flags & IPC_NOWAIT != 0 {
-                Err(IpcError::WouldBlock)
-            } else {
-                Err(IpcError::WouldBlock)
-            }
+            Err(IpcError::WouldBlock)
         }
     }
 }

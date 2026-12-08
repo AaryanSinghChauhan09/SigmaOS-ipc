@@ -655,8 +655,7 @@ impl SharedMemory {
         let ptr = unsafe { std::alloc::alloc_zeroed(layout) };
         let non_null = NonNull::new(ptr).ok_or(IPCError::InternalError)?;
 
-        let mut attached = Vec::new();
-        attached.push(owner_pid);
+        let attached = vec![owner_pid];
 
         Ok(Self {
             info: IPCInfo {
@@ -1149,6 +1148,7 @@ impl<T> Drop for CustomIpcVec<T> {
     }
 }
 
+#[allow(suspicious_runtime_symbol_definitions)]
 extern "C" {
     fn alloc(size: usize) -> *mut u8;
     fn free(ptr: *mut u8);

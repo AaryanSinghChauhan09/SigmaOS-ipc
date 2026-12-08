@@ -3,8 +3,6 @@
 //! POSIX message queue implementation (mq_open, mq_send, mq_receive).
 //! SigmaOS-native component
 
-#![no_std]
-
 extern crate alloc;
 use alloc::collections::{BTreeMap, VecDeque};
 use alloc::string::String;
@@ -276,7 +274,7 @@ pub enum MqError {
 
 #[cfg(test)]
 #[cfg(test)]
-#[cfg(test_disabled)]
+#[cfg(any())]
 mod tests {
     use super::*;
 

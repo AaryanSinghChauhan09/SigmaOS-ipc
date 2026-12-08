@@ -5,7 +5,6 @@
 //! Provides zero-copy section memory mapping for large payload procedure calls,
 //! facility-based message routing (Kernel, VFS, Net, Auth, Distro),
 //! synchronous Request-Reply RPC execution, and sandboxed port security checks.
-use std::vec;
 
 use core::sync::atomic::{AtomicU64, Ordering};
 use std::boxed::Box;

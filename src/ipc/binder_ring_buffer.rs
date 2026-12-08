@@ -248,7 +248,7 @@ impl DeathNotifier {
     }
 
     /// Called when a service process dies; returns list of notifications to send
-    pub fn notify_dead(&self, node_id: BinderNodeId, dead_pid: u32) -> Vec<&DeathRecipient> {
+    pub fn notify_dead(&self, _node_id: BinderNodeId, dead_pid: u32) -> Vec<&DeathRecipient> {
         self.recipients
             .iter()
             .filter(|r| r.registered_by_pid != dead_pid)
@@ -284,7 +284,7 @@ impl BinderProcess {
     /// Send a transaction to another process
     pub fn transact(
         &self,
-        mut txn: BinderTransaction,
+        txn: BinderTransaction,
         target: &BinderProcess,
     ) -> Result<(), &'static str> {
         // Validate handle
@@ -299,13 +299,20 @@ impl BinderProcess {
             .ok_or("Target buffer full")?;
         target.ring.write_at(offset, &txn.data);
         // Queue to target's incoming
-        target.incoming.lock().unwrap_or_else(|e| e.into_inner()).push_back(txn);
+        target
+            .incoming
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push_back(txn);
         Ok(())
     }
 
     /// Receive a pending transaction (blocking in real driver via wait_event)
     pub fn receive(&self) -> Option<BinderTransaction> {
-        self.incoming.lock().unwrap_or_else(|e| e.into_inner()).pop_front()
+        self.incoming
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .pop_front()
     }
 }
 
@@ -384,7 +391,7 @@ mod tests {
 
     #[test]
     fn test_binder_transact_receive() {
-        let sender = BinderProcess::new(100, 65536);
+        let _sender = BinderProcess::new(100, 65536);
         let receiver = BinderProcess::new(200, 65536);
 
         // Sender registers a handle to receiver's service

@@ -202,3 +202,7 @@ mod tests {
         assert_eq!(received.iter().sum::<i32>(), (0..50).sum());
     }
 }
+
+pub mod ipc;
+
+pub mod kernel;

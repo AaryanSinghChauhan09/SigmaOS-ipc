@@ -53,7 +53,7 @@ impl RtSignalQueue {
         value: SigVal,
         now_us: u64,
     ) -> Result<(), &'static str> {
-        if signo < SIGRTMIN || signo > SIGRTMAX {
+        if !(SIGRTMIN..=SIGRTMAX).contains(&signo) {
             return Err("Signal number outside POSIX real-time signal range [SIGRTMIN..SIGRTMAX]");
         }
 
@@ -123,10 +123,7 @@ impl ProcessRtSignalManager {
         value: SigVal,
         now_us: u64,
     ) -> Result<(), &'static str> {
-        let queue = self
-            .queues
-            .entry(target_pid)
-            .or_insert_with(RtSignalQueue::new);
+        let queue = self.queues.entry(target_pid).or_default();
         queue.enqueue(signo, sender_pid, sender_uid, value, now_us)
     }
 
