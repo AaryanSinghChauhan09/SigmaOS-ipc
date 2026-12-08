@@ -261,39 +261,6 @@ impl Default for SigmaBus {
     }
 }
 
-/// Global SigmaBus instance (placeholder for actual global state)
-static mut SIGMABUS_INSTANCE: Option<SigmaBus> = None;
-
-/// Initialize the global SigmaBus instance
-pub fn init_sigmabus() {
-    unsafe {
-        SIGMABUS_INSTANCE = Some(SigmaBus::new());
-    }
-}
-
-/// Get the global SigmaBus instance
-pub fn get_sigmabus() -> Option<&'static mut SigmaBus> {
-    unsafe { SIGMABUS_INSTANCE.as_mut() }
-}
-
-/// Convenience function to register an endpoint
-pub fn register_service_endpoint(endpoint: ServiceEndpoint) -> Result<(), String> {
-    if let Some(bus) = get_sigmabus() {
-        bus.register_endpoint(endpoint)
-    } else {
-        Err("SigmaBus not initialized".to_string())
-    }
-}
-
-/// Convenience function to send a message
-pub fn send_bus_message(message: BusMessage) -> Result<(), String> {
-    if let Some(bus) = get_sigmabus() {
-        bus.send_message(message)
-    } else {
-        Err("SigmaBus not initialized".to_string())
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
