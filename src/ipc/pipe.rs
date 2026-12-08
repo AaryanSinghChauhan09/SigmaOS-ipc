@@ -239,29 +239,29 @@ pub struct PipeWriter {
 
 impl PipeWriter {
     pub fn write(&self, data: &[u8]) -> Result<usize, PipeError> {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe_write(&mut pipe, data)
     }
 
     pub fn set_capacity(&self, size: usize) -> Result<usize, PipeError> {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe.set_capacity(size)
     }
 
     pub fn set_flags(&self, flags: u32) {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe.set_flags(flags);
     }
 
     pub fn close(&self) {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe.closed_write = true;
     }
 }
 
 impl Clone for PipeWriter {
     fn clone(&self) -> Self {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe.writers += 1;
         drop(pipe);
         Self {
@@ -272,7 +272,7 @@ impl Clone for PipeWriter {
 
 impl Drop for PipeWriter {
     fn drop(&mut self) {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         if pipe.writers > 0 {
             pipe.writers -= 1;
         }
@@ -289,24 +289,24 @@ pub struct PipeReader {
 
 impl PipeReader {
     pub fn read(&self, buf: &mut [u8]) -> Result<usize, PipeError> {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe_read(&mut pipe, buf)
     }
 
     pub fn set_flags(&self, flags: u32) {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe.set_flags(flags);
     }
 
     pub fn close(&self) {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe.closed_read = true;
     }
 }
 
 impl Clone for PipeReader {
     fn clone(&self) -> Self {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         pipe.readers += 1;
         drop(pipe);
         Self {
@@ -317,7 +317,7 @@ impl Clone for PipeReader {
 
 impl Drop for PipeReader {
     fn drop(&mut self) {
-        let mut pipe = self.pipe.lock().unwrap();
+        let mut pipe = self.pipe.lock().unwrap_or_else(|e| e.into_inner());
         if pipe.readers > 0 {
             pipe.readers -= 1;
         }

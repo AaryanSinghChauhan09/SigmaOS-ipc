@@ -165,14 +165,14 @@ impl ChannelEndpoint {
         if self.peer_closed.load(Ordering::Relaxed) != 0 {
             return ZxStatus::PeerClosed;
         }
-        self.queue.lock().unwrap().push_back(msg);
+        self.queue.lock().unwrap_or_else(|e| e.into_inner()).push_back(msg);
         self.signals
             .fetch_or(Signals::READABLE.bits(), Ordering::Release);
         ZxStatus::Ok
     }
 
     pub fn read(&self) -> Result<ZxMessage, ZxStatus> {
-        let mut q = self.queue.lock().unwrap();
+        let mut q = self.queue.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(msg) = q.pop_front() {
             if q.is_empty() {
                 self.signals
@@ -195,7 +195,7 @@ impl ChannelEndpoint {
     }
 
     pub fn pending_messages(&self) -> usize {
-        self.queue.lock().unwrap().len()
+        self.queue.lock().unwrap_or_else(|e| e.into_inner()).len()
     }
 }
 
@@ -263,7 +263,7 @@ impl ZxFifo {
     }
 
     pub fn write(&self, items: &[u8], count: usize) -> (ZxStatus, usize) {
-        let mut buf = self.buffer.lock().unwrap();
+        let mut buf = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
         let avail = self.element_count - buf.len();
         let to_write = count.min(avail);
         for i in 0..to_write {
@@ -289,7 +289,7 @@ impl ZxFifo {
     }
 
     pub fn read(&self, count: usize) -> (ZxStatus, Vec<Vec<u8>>) {
-        let mut buf = self.buffer.lock().unwrap();
+        let mut buf = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
         let to_read = count.min(buf.len());
         let items: Vec<Vec<u8>> = buf.drain(..to_read).collect();
         if buf.is_empty() {
@@ -302,7 +302,7 @@ impl ZxFifo {
     }
 
     pub fn available_read(&self) -> usize {
-        self.buffer.lock().unwrap().len()
+        self.buffer.lock().unwrap_or_else(|e| e.into_inner()).len()
     }
 }
 

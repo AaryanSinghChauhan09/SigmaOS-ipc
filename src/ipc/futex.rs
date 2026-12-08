@@ -295,7 +295,7 @@ pub fn futex_wait(
     }
 
     let bucket = table.bucket(&key);
-    let mut b = bucket.lock().unwrap();
+    let mut b = bucket.lock().unwrap_or_else(|e| e.into_inner());
     let waiter = FutexWaiter::new(task_id, val, timeout_ns);
     b.add_waiter(key, waiter);
     Ok(())
@@ -307,7 +307,7 @@ pub fn futex_wait(
 /// Returns the number of tasks actually woken.
 pub fn futex_wake(table: &FutexHashTable, key: &FutexKey, count: u32, bitset: u32) -> u32 {
     let bucket = table.bucket(key);
-    let mut b = bucket.lock().unwrap();
+    let mut b = bucket.lock().unwrap_or_else(|e| e.into_inner());
     b.wake(key, count, bitset)
 }
 
@@ -330,7 +330,7 @@ pub fn futex_requeue(
     if from_idx == to_idx {
         // Same bucket — safe to lock once
         let bucket = table.bucket(from_key);
-        let mut b = bucket.lock().unwrap();
+        let mut b = bucket.lock().unwrap_or_else(|e| e.into_inner());
         let mut dest_tmp = FutexBucket::new();
         let (woken, requeued) =
             b.requeue(from_key, to_key, wake_count, requeue_count, &mut dest_tmp);
@@ -352,7 +352,7 @@ pub fn futex_requeue(
                 Arc::clone(&table.buckets[from_idx]),
             )
         };
-        let (mut lo_g, mut hi_g) = (lo.lock().unwrap(), hi.lock().unwrap());
+        let (mut lo_g, mut hi_g) = (lo.lock().unwrap_or_else(|e| e.into_inner()), hi.lock().unwrap_or_else(|e| e.into_inner()));
         let (from_g, to_g) = if from_idx < to_idx {
             (&mut *lo_g, &mut *hi_g)
         } else {

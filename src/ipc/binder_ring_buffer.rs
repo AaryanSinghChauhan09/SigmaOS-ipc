@@ -197,7 +197,7 @@ impl BinderRingBuffer {
 
     /// Write transaction data to the buffer
     pub fn write_at(&self, offset: u64, data: &[u8]) {
-        let mut buf = self.buffer.lock().unwrap();
+        let mut buf = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
         let start = offset as usize % self.capacity;
         let end = (start + data.len()).min(self.capacity);
         buf[start..end].copy_from_slice(&data[..end - start]);
@@ -299,13 +299,13 @@ impl BinderProcess {
             .ok_or("Target buffer full")?;
         target.ring.write_at(offset, &txn.data);
         // Queue to target's incoming
-        target.incoming.lock().unwrap().push_back(txn);
+        target.incoming.lock().unwrap_or_else(|e| e.into_inner()).push_back(txn);
         Ok(())
     }
 
     /// Receive a pending transaction (blocking in real driver via wait_event)
     pub fn receive(&self) -> Option<BinderTransaction> {
-        self.incoming.lock().unwrap().pop_front()
+        self.incoming.lock().unwrap_or_else(|e| e.into_inner()).pop_front()
     }
 }
 
