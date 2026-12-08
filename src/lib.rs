@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS IPC — inter-process communication primitives.
 //!
 //! Principles: Safe Concurrency, Race-Free Design, Deadlock Avoidance,
