@@ -93,7 +93,7 @@ impl<T: Send> Receiver<T> {
     /// Receive a message, blocking until one is available or channel closes.
     pub fn recv(&self) -> Result<T, IpcError> {
         let (lock, cvar) = &*self.inner;
-        let mut state = lock.lock().unwrap();
+        let mut state = lock.lock().unwrap_or_else(|e| e.into_inner());
         loop {
             if let Some(value) = state.queue.pop_front() {
                 return Ok(value);
@@ -101,14 +101,14 @@ impl<T: Send> Receiver<T> {
             if state.closed {
                 return Err(IpcError::ChannelClosed);
             }
-            state = cvar.wait(state).unwrap();
+            state = cvar.wait(state).unwrap_or_else(|e| e.into_inner());
         }
     }
 
     /// Try to receive with a timeout.
     pub fn recv_timeout(&self, timeout: Duration) -> Result<T, IpcError> {
         let (lock, cvar) = &*self.inner;
-        let mut state = lock.lock().unwrap();
+        let mut state = lock.lock().unwrap_or_else(|e| e.into_inner());
         loop {
             if let Some(value) = state.queue.pop_front() {
                 return Ok(value);
@@ -116,7 +116,9 @@ impl<T: Send> Receiver<T> {
             if state.closed {
                 return Err(IpcError::ChannelClosed);
             }
-            let (new_state, timed_out) = cvar.wait_timeout(state, timeout).unwrap();
+            let (new_state, timed_out) = cvar
+                .wait_timeout(state, timeout)
+                .unwrap_or_else(|e| e.into_inner());
             state = new_state;
             if timed_out.timed_out() {
                 return Err(IpcError::RecvTimeout);
