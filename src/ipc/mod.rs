@@ -32,7 +32,6 @@ pub mod std_streams;
 pub mod unix_socket;
 pub use bus::{BusEndpoint, BusName, IpcBus, IpcMessage, MessageType};
 pub use sigmabus::{
-    
     BusMessage as SigmaBusMessage, MessageType as SigmaMessageType, ServiceEndpoint, SigmaBus,
 };
 
