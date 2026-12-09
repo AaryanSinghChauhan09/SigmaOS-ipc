@@ -29,6 +29,9 @@ Inspired by: Linux kernel IPC
 - Study the named open-source counterpart(s) for interface,
   edge-case, and packaging conventions; adopt what fits SigmaOS
   identity and record deliberate divergences in the wiki.
+- Linux kernel counterpart: follow kernel conventions —
+  syscall ABI stability, `/proc`+`/sys` userspace ABI,
+  LSM hook ordering, and module version/vermagic checks.
 Fleet-wide rules (apply to every change in this repo):
 
 - SigmaOS-native code and docs only — no upstream project references;
