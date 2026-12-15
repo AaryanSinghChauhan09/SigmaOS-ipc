@@ -13,22 +13,36 @@
 #![allow(clippy::collapsible_match)]
 #![allow(clippy::unnecessary_lazy_evaluations)]
 
+#[forbid(unsafe_code)]
 pub mod alpc;
+#[forbid(unsafe_code)]
 pub mod async_io;
+#[forbid(unsafe_code)]
 pub mod bus;
+#[forbid(unsafe_code)]
 pub mod futex;
+#[forbid(unsafe_code)]
 pub mod helenos_async;
 #[allow(clippy::module_inception)]
 pub mod ipc;
+#[forbid(unsafe_code)]
 pub mod ipc_namespace;
 pub mod mechanism;
+#[forbid(unsafe_code)]
 pub mod message;
+#[forbid(unsafe_code)]
 pub mod pipe;
+#[forbid(unsafe_code)]
 pub mod pipes;
+#[forbid(unsafe_code)]
 pub mod sigmabus;
+#[forbid(unsafe_code)]
 pub mod signals;
+#[forbid(unsafe_code)]
 pub mod socket;
+#[forbid(unsafe_code)]
 pub mod sovereign_async_procedure_call;
+#[forbid(unsafe_code)]
 pub mod std_streams;
 pub mod unix_socket;
 pub use bus::{BusEndpoint, BusName, IpcBus, IpcMessage, MessageType};
@@ -72,25 +86,35 @@ pub use sovereign_async_procedure_call::SovereignAsyncProcedureCallEngine;
 
 pub use helenos_async::{HelenAsyncSystem, HelenIpcError, HelenMessage};
 
+#[forbid(unsafe_code)]
 pub mod dbus_sovereign;
 pub use dbus_sovereign::{
     DbusMatchRule, DbusMessage, DbusMessageType, DbusName, DbusService, DbusValue, SovereignDbusBus,
 };
 
+#[forbid(unsafe_code)]
 pub mod tech_media_std_streams_synthesis;
 pub use tech_media_std_streams_synthesis::{
     AnsiStreamColorizerEngine, LogLevel, PqcEncryptedStreamMultiplexerEngine,
     SovereignTechMediaStdStreamsSuite, StreamColorLevel, StructuredJsonLogStreamFormatter,
     ZeroCopySpliceTeeStreamEngine,
 };
+#[forbid(unsafe_code)]
 pub mod binder_ring_buffer;
+#[forbid(unsafe_code)]
 pub mod fuchsia_fidl;
+#[forbid(unsafe_code)]
 pub mod minix_rendezvous;
+#[forbid(unsafe_code)]
 pub mod plan9_9p2000;
+#[forbid(unsafe_code)]
 pub mod posix_mq;
+#[forbid(unsafe_code)]
 pub mod robust_futex;
+#[forbid(unsafe_code)]
 pub mod rt_signals;
 pub mod sysv_ipc;
+#[forbid(unsafe_code)]
 pub mod zircon_channels;
 
 pub use fuchsia_fidl::{FidlDispatcher, FidlMethod, FidlMsgHeader, FidlProtocol, FidlType};

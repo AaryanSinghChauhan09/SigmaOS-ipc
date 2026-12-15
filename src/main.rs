@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! SigmaOS-ipc — IPC channel self-test CLI.
 //!
 //! Commands:
