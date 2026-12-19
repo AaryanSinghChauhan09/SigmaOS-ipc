@@ -1,6 +1,6 @@
 ---
 name: sigmaos-ipc-maintenance
-description: Maintain SigmaOS-ipc (system): SigmaOS inter-process communication primitives
+description: "Maintain SigmaOS-ipc (system): SigmaOS inter-process communication primitives"
 ---
 
 # SigmaOS-ipc Maintenance & Parity Skill
