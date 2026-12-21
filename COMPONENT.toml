@@ -7,7 +7,7 @@ description = "SigmaOS inter-process communication primitives"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-ipc"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
