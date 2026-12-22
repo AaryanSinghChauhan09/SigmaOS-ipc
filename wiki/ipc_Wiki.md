@@ -4,7 +4,7 @@ SigmaOS inter-process communication primitives
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-ipc`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
