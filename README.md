@@ -1,6 +1,6 @@
 # SigmaOS-ipc
 
-- **Description:** SigmaOS inter-process communication primitives
+- **Description:** Inter-process communication primitives
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 40 source file(s), ~15522 non-empty LOC
 - **Tests:** `tests/` present

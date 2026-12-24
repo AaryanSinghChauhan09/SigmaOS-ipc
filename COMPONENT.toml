@@ -3,7 +3,7 @@ name = "SigmaOS-ipc"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "SigmaOS inter-process communication primitives"
+description = "Inter-process communication primitives"
 license = "GPL-3.0-or-later"
 upstream = []
 

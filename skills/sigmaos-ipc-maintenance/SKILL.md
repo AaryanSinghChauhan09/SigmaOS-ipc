@@ -13,7 +13,7 @@ Use this skill whenever modifying `SigmaOS-ipc` code, tests, manifests, or docum
 |-------|-------|
 | **Name** | `SigmaOS-ipc` |
 | **Kebab** | `ipc` |
-| **Description** | SigmaOS inter-process communication primitives |
+| **Description** | Inter-process communication primitives |
 | **Version** | 0.1.0 |
 | **Kind** | component |
 | **Category** | Utilities |

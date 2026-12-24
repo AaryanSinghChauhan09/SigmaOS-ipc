@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS inter-process communication primitives
+- **Description:** Inter-process communication primitives
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-ipc` · Version `0.1.0` · Kind `common_lib` · Category `Developer Tools`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

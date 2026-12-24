@@ -1,6 +1,6 @@
 # SigmaOS-ipc Component Wiki
 
-SigmaOS inter-process communication primitives
+Inter-process communication primitives
 
 ## Component contract
 

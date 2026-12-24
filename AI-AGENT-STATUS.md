@@ -7,7 +7,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-ipc
-- **Description:** SigmaOS inter-process communication primitives
+- **Description:** Inter-process communication primitives
 - **Implementation:** Rust — 41 source file(s), ~15533 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3

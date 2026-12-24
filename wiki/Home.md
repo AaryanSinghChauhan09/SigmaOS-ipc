@@ -1,10 +1,10 @@
 # SigmaOS-ipc
 
-SigmaOS inter-process communication primitives
+Inter-process communication primitives
 
 ## Overview
 
-`SigmaOS-ipc` — SigmaOS inter-process communication primitives. It follows the fleet-wide
+`SigmaOS-ipc` — Inter-process communication primitives. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
